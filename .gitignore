@@ -9,6 +9,7 @@ venv/
 build/
 dist/
 *.exe
+*.zip
 *.spec.bak
 
 # 打包/临时文件

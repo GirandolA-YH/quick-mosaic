@@ -6,7 +6,7 @@
 
 轻量图片马赛克编辑器，基于 Python **tkinter + Pillow**，无需联网、单文件、秒开。
 
-**[下载 Windows 版 exe](../../releases)**（双击即用，无需安装 Python）
+**[下载 Windows 版](../../releases)**（双击即用，无需安装 Python）：单文件版 `MosaicTool-vX-win64.exe`；若你的运行环境限制单文件解压（如低完整性会话），用 `portable.zip` 解压后运行文件夹内的 exe
 
 ## 运行
 

@@ -6,7 +6,7 @@
 
 A lightweight image mosaic (pixelation) editor built on Python **tkinter + Pillow**. No internet required, single file, instant startup.
 
-**[Download the Windows exe](../../releases)** — double-click to run, no Python installation needed.
+**[Download for Windows](../../releases)** — double-click to run, no Python needed: single-file `MosaicTool-vX-win64.exe`; if your runtime environment blocks single-file extraction (e.g. low-integrity sessions), use `portable.zip` and run the exe inside the folder
 
 ## Run
 
