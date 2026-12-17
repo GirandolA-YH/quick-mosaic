@@ -29,7 +29,7 @@ from tkinter import filedialog, messagebox, ttk
 try:
     from PIL import Image, ImageDraw, ImageFilter, ImageOps, ImageTk
 except ImportError:  # pragma: no cover
-    print("缺少 Pillow 库, 请先运行: pip install -r requirements.txt", file=sys.stderr)
+    print("缺少 Pillow 库 / Missing Pillow. Run: pip install -r requirements.txt", file=sys.stderr)
     sys.exit(1)
 
 # ---- 拖拽支持 (可选依赖: tkinterdnd2; import 即为所有控件注入 DND 方法) ----
@@ -45,21 +45,202 @@ NEAREST = getattr(RS, "NEAREST", 0)
 BOX = getattr(RS, "BOX", 4)
 LANCZOS = getattr(RS, "LANCZOS", 1)
 
-APP_NAME = "快速马赛克工具"
-APP_VERSION = "1.1.0"
+APP_VERSION = "1.2.0"
 MAX_UNDO = 80
 
-FILE_OPEN_TYPES = [
-    ("图片文件", "*.png *.jpg *.jpeg *.bmp *.webp *.gif *.tif *.tiff"),
-    ("所有文件", "*.*"),
-]
-FILE_SAVE_TYPES = [
-    ("PNG 图片", "*.png"),
-    ("JPEG 图片", "*.jpg"),
-    ("BMP 图片", "*.bmp"),
-    ("WebP 图片", "*.webp"),
-    ("所有文件", "*.*"),
-]
+# ================================================================ i18n
+# 轻量内置双语: 按 --lang 参数 / 环境变量 / 系统区域设置自动选择 zh 或 en。
+APP_NAMES = {"zh": "快速马赛克工具", "en": "Quick Mosaic Tool"}
+
+STRINGS = {
+    "zh": {
+        "open": "打开",
+        "open_ellipsis": "打开...",
+        "save": "保存",
+        "save_copy": "另存副本",
+        "save_copy_menu": "另存副本 (原名_mosaic.原格式)",
+        "undo": "撤销",
+        "redo": "重做",
+        "clear_all": "清除全部",
+        "clear_all_mosaic": "清除全部马赛克",
+        "mosaic_all": "全图马赛克",
+        "fit_window": "适应窗口",
+        "mode_label": "模式:",
+        "mosaic": "马赛克",
+        "eraser": "橡皮擦",
+        "preview_original": "预览原图",
+        "tip_bar": "提示: 左键马赛克 / 右键橡皮擦 / 滚轮缩放",
+        "tip_restore": "恢复原图",
+        "tip_whole_image": "整图",
+        "menu_file": "文件",
+        "menu_edit": "编辑",
+        "menu_view": "视图",
+        "menu_help": "帮助",
+        "about": "关于",
+        "quit": "退出",
+        "zoom_in": "放大",
+        "zoom_out": "缩小",
+        "brush_label": "画笔 {n}",
+        "intensity_label": "强度 {n}",
+        "status_start": "请打开一张图片开始 (Ctrl+O)",
+        "status_line": "{name}  {w}×{h}  缩放 {zoom}%  模式:{mode}  "
+                       "画笔{brush} 强度{strength}  撤销{undo}/重做{redo}  "
+                       "(左键涂抹 · 右键擦除 · 滚轮缩放)",
+        "untitled": "未命名",
+        "hint_empty": "拖入图片或 Ctrl+O 打开\n左键涂抹马赛克 · 右键橡皮擦 · 滚轮缩放",
+        "hint_drop": "松开鼠标即可打开图片",
+        "title_open_image": "打开图片",
+        "title_save_image": "保存图片",
+        "err_open_image": "无法打开图片:\n{path}\n\n{err}",
+        "err_no_image": "尚未打开图片",
+        "err_save_failed": "保存失败:\n{err}",
+        "err_copy_failed": "另存副本失败:\n{err}",
+        "msg_copy_saved": "已另存副本: {path}",
+        "msg_unsaved": "有未保存的修改, 是否保存?",
+        "about_body": "轻量图片马赛克编辑器\n"
+                      "左键涂抹马赛克 · 右键橡皮擦 · 滚轮缩放\n\n"
+                      "依赖: Python 3 + tkinter + Pillow",
+        "filetype_images": "图片文件",
+        "filetype_all": "所有文件",
+        "filetype_png": "PNG 图片",
+        "filetype_jpeg": "JPEG 图片",
+        "filetype_bmp": "BMP 图片",
+        "filetype_webp": "WebP 图片",
+    },
+    "en": {
+        "open": "Open",
+        "open_ellipsis": "Open...",
+        "save": "Save",
+        "save_copy": "Save Copy",
+        "save_copy_menu": "Save copy (name_mosaic.ext)",
+        "undo": "Undo",
+        "redo": "Redo",
+        "clear_all": "Clear All",
+        "clear_all_mosaic": "Clear All Mosaic",
+        "mosaic_all": "Mosaic All",
+        "fit_window": "Fit to Window",
+        "mode_label": "Mode:",
+        "mosaic": "Mosaic",
+        "eraser": "Eraser",
+        "preview_original": "Preview Original",
+        "tip_bar": "Tip: left-drag mosaic / right-drag erase / wheel zoom",
+        "tip_restore": "Restore original",
+        "tip_whole_image": "Whole image",
+        "menu_file": "File",
+        "menu_edit": "Edit",
+        "menu_view": "View",
+        "menu_help": "Help",
+        "about": "About",
+        "quit": "Exit",
+        "zoom_in": "Zoom In",
+        "zoom_out": "Zoom Out",
+        "brush_label": "Brush {n}",
+        "intensity_label": "Strength {n}",
+        "status_start": "Open an image to start (Ctrl+O)",
+        "status_line": "{name}  {w}×{h}  Zoom {zoom}%  Mode: {mode}  "
+                       "Brush {brush}  Strength {strength}  Undo {undo}/Redo {redo}  "
+                       "(left-drag: mosaic · right-drag: erase · wheel: zoom)",
+        "untitled": "Untitled",
+        "hint_empty": "Drop an image or press Ctrl+O\n"
+                      "Left-drag: mosaic · Right-drag: erase · Wheel: zoom",
+        "hint_drop": "Release to open the image",
+        "title_open_image": "Open Image",
+        "title_save_image": "Save Image",
+        "err_open_image": "Cannot open image:\n{path}\n\n{err}",
+        "err_no_image": "No image is open",
+        "err_save_failed": "Save failed:\n{err}",
+        "err_copy_failed": "Failed to save copy:\n{err}",
+        "msg_copy_saved": "Saved copy: {path}",
+        "msg_unsaved": "You have unsaved changes. Save now?",
+        "about_body": "Lightweight image mosaic (pixelation) editor\n"
+                      "Left-drag: mosaic · Right-drag: erase · Wheel: zoom\n\n"
+                      "Requires: Python 3 + tkinter + Pillow",
+        "filetype_images": "Image files",
+        "filetype_all": "All files",
+        "filetype_png": "PNG image",
+        "filetype_jpeg": "JPEG image",
+        "filetype_bmp": "BMP image",
+        "filetype_webp": "WebP image",
+    },
+}
+
+LANG = "zh"
+APP_NAME = APP_NAMES[LANG]
+
+
+def _(key, **fmt):
+    """取当前语言文案; 缺键回退中文, 再缺回退键名本身。"""
+    text = STRINGS.get(LANG, STRINGS["zh"]).get(key)
+    if text is None:
+        text = STRINGS["zh"].get(key, key)
+    return text.format(**fmt) if fmt else text
+
+
+def set_language(lang):
+    """切换界面语言; 未知值回退中文。返回最终语言码。"""
+    global LANG, APP_NAME
+    LANG = lang if lang in STRINGS else "zh"
+    APP_NAME = APP_NAMES[LANG]
+    return LANG
+
+
+def detect_system_language():
+    """语言判定优先级: MOSAIC_LANG/LANGUAGE/LANG/LC_ALL 环境变量 > Windows 区域设置 > Python locale。"""
+    for var in ("MOSAIC_LANG", "LANGUAGE", "LANG", "LC_ALL"):
+        val = (os.environ.get(var) or "").strip().lower()
+        if val:
+            code = val.replace("-", "_").split("_")[0].split(".")[0]
+            if code in STRINGS:
+                return code
+    if sys.platform == "win32":
+        try:
+            import ctypes
+            buf = ctypes.create_unicode_buffer(64)
+            ctypes.windll.kernel32.GetUserDefaultLocaleName(ctypes.byref(buf), 64)
+            loc = buf.value.lower()
+            if loc.startswith("zh"):
+                return "zh"
+            if loc.startswith("en"):
+                return "en"
+        except Exception:
+            pass
+    try:
+        import locale
+        loc = (locale.getlocale()[0] or "").lower()
+        if loc.startswith("zh"):
+            return "zh"
+        if loc.startswith("en"):
+            return "en"
+    except Exception:
+        pass
+    return "en"
+
+
+def parse_lang_arg(argv):
+    """从命令行解析 --lang zh|en / --lang=en。"""
+    for i, arg in enumerate(argv):
+        if arg == "--lang" and i + 1 < len(argv):
+            return argv[i + 1].lower()
+        if arg.startswith("--lang="):
+            return arg.split("=", 1)[1].lower()
+    return None
+
+
+def file_open_types():
+    return [
+        (_("filetype_images"), "*.png *.jpg *.jpeg *.bmp *.webp *.gif *.tif *.tiff"),
+        (_("filetype_all"), "*.*"),
+    ]
+
+
+def file_save_types():
+    return [
+        (_("filetype_png"), "*.png"),
+        (_("filetype_jpeg"), "*.jpg"),
+        (_("filetype_bmp"), "*.bmp"),
+        (_("filetype_webp"), "*.webp"),
+        (_("filetype_all"), "*.*"),
+    ]
 
 
 def clamp(v, lo, hi):
@@ -135,10 +316,10 @@ class MosaicApp:
         self.brush_var = tk.IntVar(value=24)                # 画笔半径(图片像素)
         self.intensity_var = tk.IntVar(value=12)            # 马赛克块大小
         self.show_original_var = tk.BooleanVar(value=False) # 预览原图
-        self.status_var = tk.StringVar(value="请打开一张图片开始 (Ctrl+O)")
+        self.status_var = tk.StringVar(value=_("status_start"))
         self.coord_var = tk.StringVar(value="")
-        self.brush_label_var = tk.StringVar(value="画笔 24")
-        self.intensity_label_var = tk.StringVar(value="强度 12")
+        self.brush_label_var = tk.StringVar(value=_("brush_label", n=24))
+        self.intensity_label_var = tk.StringVar(value=_("intensity_label", n=12))
 
         self._build_ui()
         self._build_menu()
@@ -152,21 +333,21 @@ class MosaicApp:
         # ---- 工具栏 第一行: 文件/操作/模式 ----
         bar1 = ttk.Frame(root, padding=(6, 4))
         bar1.pack(side="top", fill="x")
-        self._add_btn(bar1, "打开", self.open_dialog, "<Ctrl+O>")
-        self._add_btn(bar1, "保存", self.save, "<Ctrl+S>")
-        self._add_btn(bar1, "另存副本", self.save_mosaic_copy, "<Ctrl+Shift+S>")
+        self._add_btn(bar1, _("open"), self.open_dialog, "<Ctrl+O>")
+        self._add_btn(bar1, _("save"), self.save, "<Ctrl+S>")
+        self._add_btn(bar1, _("save_copy"), self.save_mosaic_copy, "<Ctrl+Shift+S>")
         ttk.Separator(bar1, orient="vertical").pack(side="left", fill="y", padx=6, pady=2)
-        self._add_btn(bar1, "撤销", self.undo, "<Ctrl+Z>")
-        self._add_btn(bar1, "重做", self.redo, "<Ctrl+Y>")
-        self._add_btn(bar1, "清除全部", self.clear_all, "恢复原图")
+        self._add_btn(bar1, _("undo"), self.undo, "<Ctrl+Z>")
+        self._add_btn(bar1, _("redo"), self.redo, "<Ctrl+Y>")
+        self._add_btn(bar1, _("clear_all"), self.clear_all, _("tip_restore"))
         ttk.Separator(bar1, orient="vertical").pack(side="left", fill="y", padx=6, pady=2)
-        ttk.Label(bar1, text="模式:").pack(side="left", padx=(0, 2))
-        ttk.Radiobutton(bar1, text="马赛克", value="mosaic", variable=self.mode).pack(side="left")
-        ttk.Radiobutton(bar1, text="橡皮擦", value="erase", variable=self.mode).pack(side="left")
+        ttk.Label(bar1, text=_("mode_label")).pack(side="left", padx=(0, 2))
+        ttk.Radiobutton(bar1, text=_("mosaic"), value="mosaic", variable=self.mode).pack(side="left")
+        ttk.Radiobutton(bar1, text=_("eraser"), value="erase", variable=self.mode).pack(side="left")
         ttk.Separator(bar1, orient="vertical").pack(side="left", fill="y", padx=6, pady=2)
-        self._add_btn(bar1, "全图马赛克", self.mosaic_all, "整图")
-        self._add_btn(bar1, "适应窗口", self.fit_zoom, "<Ctrl+0>")
-        ttk.Checkbutton(bar1, text="预览原图", variable=self.show_original_var).pack(side="left", padx=8)
+        self._add_btn(bar1, _("mosaic_all"), self.mosaic_all, _("tip_whole_image"))
+        self._add_btn(bar1, _("fit_window"), self.fit_zoom, "<Ctrl+0>")
+        ttk.Checkbutton(bar1, text=_("preview_original"), variable=self.show_original_var).pack(side="left", padx=8)
 
         # ---- 工具栏 第二行: 画笔大小 / 强度 ----
         bar2 = ttk.Frame(root, padding=(6, 2))
@@ -177,7 +358,7 @@ class MosaicApp:
         ttk.Label(bar2, textvariable=self.intensity_label_var).pack(side="left")
         ttk.Scale(bar2, from_=2, to=64, variable=self.intensity_var,
                   command=lambda _v: self._on_intensity_change(), length=220).pack(side="left", padx=(6, 0))
-        ttk.Label(bar2, text="提示: 左键马赛克 / 右键橡皮擦 / 滚轮缩放").pack(side="right", padx=6)
+        ttk.Label(bar2, text=_("tip_bar")).pack(side="right", padx=6)
 
         # ---- 画布 + 滚动条 ----
         frame = ttk.Frame(root)
@@ -223,32 +404,32 @@ class MosaicApp:
         menubar = tk.Menu(self.root)
 
         m_file = tk.Menu(menubar, tearoff=0)
-        m_file.add_command(label="打开...", accelerator="Ctrl+O", command=self.open_dialog)
-        m_file.add_command(label="保存", accelerator="Ctrl+S", command=self.save)
-        m_file.add_command(label="另存副本 (原名_mosaic.原格式)", accelerator="Ctrl+Shift+S", command=self.save_mosaic_copy)
+        m_file.add_command(label=_("open_ellipsis"), accelerator="Ctrl+O", command=self.open_dialog)
+        m_file.add_command(label=_("save"), accelerator="Ctrl+S", command=self.save)
+        m_file.add_command(label=_("save_copy_menu"), accelerator="Ctrl+Shift+S", command=self.save_mosaic_copy)
         m_file.add_separator()
-        m_file.add_command(label="退出", command=self.on_close)
-        menubar.add_cascade(label="文件", menu=m_file)
+        m_file.add_command(label=_("quit"), command=self.on_close)
+        menubar.add_cascade(label=_("menu_file"), menu=m_file)
 
         m_edit = tk.Menu(menubar, tearoff=0)
-        m_edit.add_command(label="撤销", accelerator="Ctrl+Z", command=self.undo)
-        m_edit.add_command(label="重做", accelerator="Ctrl+Y", command=self.redo)
+        m_edit.add_command(label=_("undo"), accelerator="Ctrl+Z", command=self.undo)
+        m_edit.add_command(label=_("redo"), accelerator="Ctrl+Y", command=self.redo)
         m_edit.add_separator()
-        m_edit.add_command(label="全图马赛克", command=self.mosaic_all)
-        m_edit.add_command(label="清除全部马赛克", command=self.clear_all)
-        menubar.add_cascade(label="编辑", menu=m_edit)
+        m_edit.add_command(label=_("mosaic_all"), command=self.mosaic_all)
+        m_edit.add_command(label=_("clear_all_mosaic"), command=self.clear_all)
+        menubar.add_cascade(label=_("menu_edit"), menu=m_edit)
 
         m_view = tk.Menu(menubar, tearoff=0)
-        m_view.add_command(label="放大", accelerator="+", command=lambda: self.zoom_center(1.25))
-        m_view.add_command(label="缩小", accelerator="-", command=lambda: self.zoom_center(0.8))
-        m_view.add_command(label="适应窗口", accelerator="Ctrl+0", command=self.fit_zoom)
+        m_view.add_command(label=_("zoom_in"), accelerator="+", command=lambda: self.zoom_center(1.25))
+        m_view.add_command(label=_("zoom_out"), accelerator="-", command=lambda: self.zoom_center(0.8))
+        m_view.add_command(label=_("fit_window"), accelerator="Ctrl+0", command=self.fit_zoom)
         m_view.add_separator()
-        m_view.add_checkbutton(label="预览原图", accelerator="Ctrl+P", variable=self.show_original_var)
-        menubar.add_cascade(label="视图", menu=m_view)
+        m_view.add_checkbutton(label=_("preview_original"), accelerator="Ctrl+P", variable=self.show_original_var)
+        menubar.add_cascade(label=_("menu_view"), menu=m_view)
 
         m_help = tk.Menu(menubar, tearoff=0)
-        m_help.add_command(label="关于", command=self.show_about)
-        menubar.add_cascade(label="帮助", menu=m_help)
+        m_help.add_command(label=_("about"), command=self.show_about)
+        menubar.add_cascade(label=_("menu_help"), menu=m_help)
 
         self.root.config(menu=menubar)
 
@@ -301,12 +482,11 @@ class MosaicApp:
 
     def _update_hint(self):
         if self.original is None:
-            self.canvas.itemconfigure(
-                "hint", text="拖入图片或 Ctrl+O 打开\n左键涂抹马赛克 · 右键橡皮擦 · 滚轮缩放")
+            self.canvas.itemconfigure("hint", text=_("hint_empty"))
 
     def _drop_enter(self):
         if self.original is None:
-            self.canvas.itemconfigure("hint", text="松开鼠标即可打开图片")
+            self.canvas.itemconfigure("hint", text=_("hint_drop"))
 
     def _on_drop(self, event):
         """拖拽文件落下: 解析路径列表, 自动加载第一张可用图片。"""
@@ -322,7 +502,7 @@ class MosaicApp:
 
     # ================================================================ 文件
     def open_dialog(self):
-        path = filedialog.askopenfilename(title="打开图片", filetypes=FILE_OPEN_TYPES)
+        path = filedialog.askopenfilename(title=_("title_open_image"), filetypes=file_open_types())
         if path:
             self.load_path(path)
 
@@ -333,7 +513,7 @@ class MosaicApp:
             img = ImageOps.exif_transpose(img)
             img = img.convert("RGBA")
         except Exception as e:
-            messagebox.showerror(APP_NAME, f"无法打开图片:\n{path}\n\n{e}")
+            messagebox.showerror(APP_NAME, _("err_open_image", path=path, err=e))
             return
         self.original = img
         self.work = img.copy()
@@ -350,7 +530,7 @@ class MosaicApp:
 
     def save(self):
         if self.work is None:
-            messagebox.showinfo(APP_NAME, "尚未打开图片")
+            messagebox.showinfo(APP_NAME, _("err_no_image"))
             return
         if not self.file_path:
             self.save_mosaic_copy()
@@ -358,14 +538,14 @@ class MosaicApp:
             try:
                 self._save_to(self.file_path)
             except Exception as e:
-                messagebox.showerror(APP_NAME, f"保存失败:\n{e}")
+                messagebox.showerror(APP_NAME, _("err_save_failed", err=e))
 
     def save_as_dialog(self):
         if self.work is None:
-            messagebox.showinfo(APP_NAME, "尚未打开图片")
+            messagebox.showinfo(APP_NAME, _("err_no_image"))
             return
         path = filedialog.asksaveasfilename(
-            title="保存图片", defaultextension=".png", filetypes=FILE_SAVE_TYPES)
+            title=_("title_save_image"), defaultextension=".png", filetypes=file_save_types())
         if not path:
             return
         try:
@@ -376,7 +556,7 @@ class MosaicApp:
             self._save_to(path)
             self.file_path = path
         except Exception as e:
-            messagebox.showerror(APP_NAME, f"保存失败:\n{e}")
+            messagebox.showerror(APP_NAME, _("err_save_failed", err=e))
             return
         self._dirty = False
         self._set_title()
@@ -385,7 +565,7 @@ class MosaicApp:
         """自动在原图同目录另存副本: 原名_mosaic.原扩展名 (重复点击则覆盖同名副本)。
         无原路径时退回保存对话框。返回保存路径或 None。"""
         if self.work is None:
-            messagebox.showinfo(APP_NAME, "尚未打开图片")
+            messagebox.showinfo(APP_NAME, _("err_no_image"))
             return None
         if not self.file_path:
             self.save_as_dialog()
@@ -398,9 +578,9 @@ class MosaicApp:
         try:
             self._save_to(out)
         except Exception as e:
-            messagebox.showerror(APP_NAME, f"另存副本失败:\n{e}")
+            messagebox.showerror(APP_NAME, _("err_copy_failed", err=e))
             return None
-        self.status_var.set(f"已另存副本: {out}")
+        self.status_var.set(_("msg_copy_saved", path=out))
         return out
 
     def _save_to(self, path):
@@ -709,11 +889,11 @@ class MosaicApp:
 
     # ================================================================ 杂项
     def _on_brush_change(self):
-        self.brush_label_var.set(f"画笔 {int(self.brush_var.get())}")
+        self.brush_label_var.set(_("brush_label", n=int(self.brush_var.get())))
         self._update_ring_visual()
 
     def _on_intensity_change(self):
-        self.intensity_label_var.set(f"强度 {int(self.intensity_var.get())}")
+        self.intensity_label_var.set(_("intensity_label", n=int(self.intensity_var.get())))
 
     def _raise_ring(self):
         """把画笔圈提升到所有 item 之上 (图片 item 后创建, 会把它压在下面)。"""
@@ -746,37 +926,34 @@ class MosaicApp:
 
     def _update_status(self, cx=None, cy=None):
         if self.original is None:
-            self.status_var.set("请打开一张图片开始 (Ctrl+O)")
+            self.status_var.set(_("status_start"))
             self.coord_var.set("")
             return
         W, H = self.original.size
-        name = os.path.basename(self.file_path) if self.file_path else "未命名"
-        mode = "马赛克" if self.mode.get() == "mosaic" else "橡皮擦"
-        self.status_var.set(
-            f"{name}  {W}×{H}  缩放 {self.zoom * 100:.0f}%  "
-            f"模式:{mode}  画笔{int(self.brush_var.get())} 强度{int(self.intensity_var.get())}  "
-            f"撤销{len(self.undo_stack)}/重做{len(self.redo_stack)}  "
-            f"(左键涂抹 · 右键擦除 · 滚轮缩放)")
+        name = os.path.basename(self.file_path) if self.file_path else _("untitled")
+        mode = _("mosaic") if self.mode.get() == "mosaic" else _("eraser")
+        self.status_var.set(_(
+            "status_line",
+            name=name, w=W, h=H, zoom=f"{self.zoom * 100:.0f}", mode=mode,
+            brush=int(self.brush_var.get()), strength=int(self.intensity_var.get()),
+            undo=len(self.undo_stack), redo=len(self.redo_stack)))
         if cx is not None:
             dx, dy = self._doc_coord(cx, cy)
             self.coord_var.set(f"({int(dx)}, {int(dy)})")
 
     def _set_title(self):
-        base = os.path.basename(self.file_path) if self.file_path else "未命名"
+        base = os.path.basename(self.file_path) if self.file_path else _("untitled")
         mark = "*" if self._dirty else ""
         self.root.title(f"{APP_NAME} v{APP_VERSION} - {mark}{base}")
 
     def show_about(self):
         messagebox.showinfo(
             APP_NAME,
-            f"{APP_NAME} v{APP_VERSION}\n\n"
-            "轻量图片马赛克编辑器\n"
-            "左键涂抹马赛克 · 右键橡皮擦 · 滚轮缩放\n\n"
-            "依赖: Python 3 + tkinter + Pillow")
+            f"{APP_NAME} v{APP_VERSION}\n\n" + _("about_body"))
 
     def on_close(self):
         if self._dirty and self.work is not None:
-            ans = messagebox.askyesnocancel(APP_NAME, "有未保存的修改, 是否保存?")
+            ans = messagebox.askyesnocancel(APP_NAME, _("msg_unsaved"))
             if ans is None:
                 return
             if ans:
@@ -786,7 +963,7 @@ class MosaicApp:
                 try:
                     self._save_to(self.file_path)
                 except Exception as e:
-                    messagebox.showerror(APP_NAME, f"保存失败:\n{e}")
+                    messagebox.showerror(APP_NAME, _("err_save_failed", err=e))
                     return
         self.root.destroy()
 
@@ -903,6 +1080,19 @@ def run_selftest():
     c.event_generate("<ButtonRelease-1>", x=400, y=280)
     root.update()
 
+    # 10) i18n: 中英文案键集一致 / 占位符渲染 / 未知语言回退
+    assert set(STRINGS["zh"]) == set(STRINGS["en"]), "中英文案键集不一致"
+    old_lang = LANG
+    set_language("en")
+    assert APP_NAME == "Quick Mosaic Tool", "英文模式 APP_NAME 错误"
+    assert _("open") == "Open" and _("brush_label", n=12) == "Brush 12", "英文文案渲染错误"
+    set_language("xx")
+    assert LANG == "zh" and APP_NAME == "快速马赛克工具", "未知语言未回退中文"
+    set_language(old_lang)
+    assert parse_lang_arg(["--lang", "en"]) == "en"
+    assert parse_lang_arg(["--lang=EN"]) == "en"
+    assert parse_lang_arg(["a.png"]) is None
+
     root.destroy()
     print("SELFTEST OK")
     return 0
@@ -923,6 +1113,8 @@ def main():
         MosaicApp._begin_stroke_for_test = _test_helper
         return run_selftest()
     enable_dpi_awareness()
+    # 语言: --lang 参数 > 环境变量 > 系统区域设置
+    set_language(parse_lang_arg(sys.argv[1:]) or detect_system_language())
     root = create_root()
     app = MosaicApp(root)
     # 支持命令行直接打开图片: python mosaic_tool.py 图片.png

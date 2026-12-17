@@ -41,6 +41,7 @@ python make_sample.py && python mosaic_tool.py sample.png
 - **Undo / redo**: stroke-based history, Ctrl+Z / Ctrl+Y
 - **Zoom / pan**: mouse-wheel zoom centered on the cursor (3%–3200%), middle-drag to pan, fit-to-window
 - **Original preview**: toggle to compare against the untouched original (painting pauses while previewing)
+- **Bilingual UI**: automatically follows the system locale (Chinese or English); force with `--lang zh` / `--lang en`
 - Opens and saves PNG / JPEG / BMP / WebP / GIF / TIFF (alpha channel is dropped automatically when writing JPEG)
 
 ## Shortcuts

@@ -41,6 +41,7 @@ python make_sample.py && python mosaic_tool.py sample.png
 - **撤销 / 重做**：按笔画记录，Ctrl+Z / Ctrl+Y
 - **缩放 / 平移**：滚轮以鼠标为中心缩放（3%~3200%），中键拖拽平移，适应窗口
 - **预览原图**：勾选后显示原图以便对比（涂抹会暂停）
+- **界面双语**：自动跟随系统区域设置显示中文或英文界面；也可用 `--lang zh` / `--lang en` 强制指定
 - 支持 PNG / JPEG / BMP / WebP / GIF / TIFF 打开与保存（写入 JPEG 时自动去除透明通道）
 
 ## 快捷键
