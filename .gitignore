@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# PyInstaller 构建产物（exe 走 GitHub Release 发布，不进 git）
+build/
+dist/
+*.exe
+*.spec.bak
+
+# 打包/临时文件
+.pip-tmp/
+*.log
+
+# 自测产物
+mosaic_selftest*.png
+
+# 编辑器
+.vscode/
+.idea/
