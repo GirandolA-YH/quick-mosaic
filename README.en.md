@@ -2,6 +2,8 @@
 
 [中文](README.md) | English
 
+![Quick Mosaic Tool screenshot](docs/screenshot.png)
+
 A lightweight image mosaic (pixelation) editor built on Python **tkinter + Pillow**. No internet required, single file, instant startup.
 
 **[Download the Windows exe](../../releases)** — double-click to run, no Python installation needed.
@@ -87,3 +89,7 @@ python mosaic_tool.py --selftest
 ```
 
 `SELFTEST OK` means the core logic (paint / undo / redo / erase / mosaic-all / zoom / save) all passed.
+
+## License
+
+[MIT](LICENSE) © 2026 GirandolA-YH

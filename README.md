@@ -2,6 +2,8 @@
 
 中文 | [English](README.en.md)
 
+![快速马赛克工具界面](docs/screenshot.png)
+
 轻量图片马赛克编辑器，基于 Python **tkinter + Pillow**，无需联网、单文件、秒开。
 
 **[下载 Windows 版 exe](../../releases)**（双击即用，无需安装 Python）
@@ -87,3 +89,7 @@ python mosaic_tool.py --selftest
 ```
 
 输出 `SELFTEST OK` 表示核心逻辑（涂抹/撤销/重做/擦除/全图/缩放/保存）全部通过。
+
+## 许可证
+
+[MIT](LICENSE) © 2026 GirandolA-YH
