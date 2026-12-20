@@ -93,4 +93,4 @@ python mosaic_tool.py --selftest
 
 ## 许可证
 
-[MIT](LICENSE) © 2026 GirandolA-YH
+[MITNC-1.0](LICENSE) © 2026 GirandolA-YH
